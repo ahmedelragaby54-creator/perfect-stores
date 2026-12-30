@@ -1,112 +1,270 @@
 <!doctype html>
 <html lang="en" dir="ltr">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Perfect Stores</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#faf7f1;color:#173453;font:18px Arial}header,main,footer{padding:18px}main,footer{max-width:950px;margin:auto}header{background:#173453;color:white}button,input,textarea,select{font:inherit;padding:12px;border-radius:10px;border:1px solid #9aaec1;margin:5px;max-width:100%}button{background:#235b94;color:white;cursor:pointer}input,textarea{width:min(100%,420px)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}article,#admin{background:white;padding:14px;border-radius:14px}article img{width:100%;height:180px;object-fit:cover}a{color:#235b94}[hidden]{display:none!important}.hint{font-size:14px;color:#52677c}.preview{display:block;max-width:260px;max-height:200px;object-fit:contain;margin:8px}
+:root{--navy:#173453;--blue:#235b94;--cream:#faf7f1;--ink:#24364b;--muted:#64748b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px Arial,sans-serif;line-height:1.55}
+header{background:var(--navy);color:white;padding:22px 16px}
+.wrap{max-width:1050px;margin:auto;padding:18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1,h2,h3{line-height:1.2}
+header h1{margin:0;font-size:30px}
+header p{margin:6px 0 0;color:#dbe7f3}
+button,input,textarea,select{font:inherit;padding:11px 13px;border-radius:10px;border:1px solid #b8c5d3;max-width:100%}
+button{background:var(--blue);color:white;border:0;cursor:pointer}
+button.secondary{background:#e8eef5;color:var(--navy)}
+button.danger{background:#a33b3b}
+input,textarea,select{width:100%;background:white;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+#lang{width:auto;background:white;color:var(--navy)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 22px}
+nav button{background:#e5edf5;color:var(--navy)}
+nav button.active{background:var(--navy);color:white}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+article,.panel,.location-card{background:white;padding:15px;border-radius:15px;box-shadow:0 3px 14px #17345312}
+article img{width:100%;height:190px;object-fit:cover;border-radius:10px;background:#edf1f5}
+article h3{margin:12px 0 5px}
+.price{font-weight:bold;color:var(--navy)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+a{color:var(--blue)}
+.order{display:inline-block;background:var(--blue);color:white;text-decoration:none;padding:9px 12px;border-radius:9px}
+section{margin:26px 0}
+#admin{scroll-margin-top:12px}
+#editor{display:grid;gap:10px}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.preview{width:min(100%,360px);max-height:240px;object-fit:contain;border-radius:10px;background:#f0f3f6}
+.hint,.muted{color:var(--muted);font-size:14px}
+.map-frame{width:100%;height:330px;border:0;border-radius:12px}
+footer{background:#edf1f5;margin-top:30px}
+footer .wrap{padding-top:28px;padding-bottom:28px}
+.contact-links{display:flex;gap:12px;flex-wrap:wrap}
+.contact-links a{font-weight:bold}
+[hidden]{display:none!important}
+@media(max-width:520px){header h1{font-size:25px}.map-frame{height:270px}}
 </style>
-<header><h1>Perfect Stores</h1><p>Perfect Home · Perfect Kids · El Maamoun</p><button id="lang">العربية</button></header>
-<main>
-<nav><button data-cat="Perfect Home">Perfect Home</button><button data-cat="Perfect Kids">Perfect Kids</button><button data-cat="El Maamoun">El Maamoun</button></nav>
-<h2 id="heading"></h2><p id="status"></p><section class="cards" id="products"></section>
-<section id="admin" hidden>
-<h2 data-t="admin"></h2>
-<div id="login"><input id="email" type="email" placeholder="Admin email"><input id="pass" type="password" placeholder="Password"><button id="signin" data-t="signin"></button></div>
-<form id="editor" hidden>
-<input id="pid" type="hidden">
-<select id="cat"><option>Perfect Home</option><option>Perfect Kids</option><option>El Maamoun</option></select>
-<input id="name" required placeholder="Product name (English)">
-<input id="nameAr" dir="rtl" placeholder="اسم المنتج بالعربي">
-<input id="price" type="number" min="0" placeholder="Price (EGP)">
-<textarea id="desc" placeholder="Description (English)"></textarea>
-<textarea id="descAr" dir="rtl" placeholder="الوصف بالعربي"></textarea>
-<label for="photoFile">Product image / صورة المنتج</label>
-<input id="photoFile" type="file" accept="image/*">
-<img id="photoPreview" class="preview" hidden alt="Image preview">
-<p class="hint" data-t="imageHint"></p>
-<input id="photo" type="url" placeholder="Optional image URL">
-<p id="uploadStatus" class="hint"></p>
-<button type="submit" data-t="save"></button>
-<button type="button" id="new" data-t="new"></button>
-<button type="button" id="logout" data-t="logout"></button>
-</form>
-</section>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div><h1>Perfect Stores</h1><p>Perfect Home · Perfect Kids · El Maamoun</p></div>
+    <button id="lang" type="button">العربية</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav id="categories">
+    <button type="button" data-cat="Perfect Home">Perfect Home</button>
+    <button type="button" data-cat="Perfect Kids">Perfect Kids</button>
+    <button type="button" data-cat="El Maamoun">El Maamoun</button>
+  </nav>
+  <h2 id="heading"></h2>
+  <p id="status" class="muted"></p>
+  <section class="cards" id="products"></section>
+
+  <section id="admin" class="panel" hidden>
+    <h2 data-t="admin"></h2>
+    <div id="login">
+      <p class="hint" data-t="adminHint"></p>
+      <div class="form-row">
+        <input id="email" type="email" autocomplete="username" placeholder="Admin email">
+        <input id="pass" type="password" autocomplete="current-password" placeholder="Password">
+      </div>
+      <button id="signin" type="button" data-t="signin"></button>
+    </div>
+    <form id="editor" hidden>
+      <input id="pid" type="hidden">
+      <div class="form-row">
+        <select id="cat">
+          <option>Perfect Home</option><option>Perfect Kids</option><option>El Maamoun</option>
+        </select>
+        <input id="price" type="number" min="0" placeholder="Price (EGP)">
+      </div>
+      <div class="form-row">
+        <input id="name" required placeholder="Product name (English)">
+        <input id="nameAr" dir="rtl" placeholder="اسم المنتج بالعربي">
+      </div>
+      <div class="form-row">
+        <textarea id="desc" placeholder="Description (English)"></textarea>
+        <textarea id="descAr" dir="rtl" placeholder="الوصف بالعربي"></textarea>
+      </div>
+      <label for="photoFile" data-t="chooseImage"></label>
+      <input id="photoFile" type="file" accept="image/*">
+      <img id="photoPreview" class="preview" hidden alt="Product image preview">
+      <p class="hint" data-t="imageHint"></p>
+      <label for="photo" data-t="imageUrl"></label>
+      <input id="photo" type="url" placeholder="Optional image URL">
+      <div class="actions">
+        <button type="submit" data-t="save"></button>
+        <button type="button" class="secondary" id="new" data-t="new"></button>
+        <button type="button" class="secondary" id="logout" data-t="logout"></button>
+      </div>
+    </form>
+  </section>
 </main>
-<footer><hr><h2 data-t="about"></h2><p data-t="aboutText"></p><h3 data-t="services"></h3><p data-t="servicesText"></p><h3 data-t="contact"></h3><p data-t="address"></p><p dir="ltr"><a href="tel:01112821200">01112821200</a> · <a href="tel:0402387707">0402387707</a></p><a href="https://wa.me/201112821200" data-t="whatsapp"></a></footer>
+
+<footer>
+  <div class="wrap">
+    <section>
+      <h2 data-t="about"></h2>
+      <p data-t="aboutText"></p>
+      <h3 data-t="services"></h3>
+      <p data-t="servicesText"></p>
+    </section>
+    <section class="location-card">
+      <h2 data-t="location"></h2>
+      <p data-t="address"></p>
+      <iframe class="map-frame"
+        src="https://www.google.com/maps?q=Perfect%20Home%2C%20Saad%20Mohamed%20Saad%20Street%2C%20El%20Mahalla%20El%20Kubra%2C%20Gharbia%2C%20Egypt&output=embed"
+        loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        title="Perfect Home location on Google Maps"></iframe>
+      <div class="actions">
+        <a class="order" id="directions" href="https://www.google.com/maps/dir/?api=1&destination=place_id%3AChIJCSlmCSGj9xQRVnTNPcbFyMs" target="_blank" rel="noopener" data-t="directions"></a>
+        <a class="order" href="https://maps.app.goo.gl/ttSyRxVXWzfFUWuy6" target="_blank" rel="noopener" data-t="openMap"></a>
+      </div>
+    </section>
+    <section>
+      <h3 data-t="contact"></h3>
+      <p data-t="address"></p>
+      <div class="contact-links" dir="ltr">
+        <a href="tel:01112821200">01112821200</a>
+        <a href="tel:0402387707">0402387707</a>
+        <a href="https://wa.me/201112821200" target="_blank" rel="noopener" data-t="whatsapp"></a>
+      </div>
+    </section>
+  </div>
+</footer>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getFirestore,collection,onSnapshot,addDoc,updateDoc,deleteDoc,doc} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {getStorage,ref as storageRef,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
 
-const app=initializeApp({apiKey:"AIzaSyAsCsgRuJjA2eulyb_wQ4m_-fC5BRoR3n8",authDomain:"perfect-store-777ad.firebaseapp.com",projectId:"perfect-store-777ad",storageBucket:"perfect-store-777ad.firebasestorage.app",messagingSenderId:"118878531181",appId:"1:118878531181:web:0ca1365055e53458961964"});
+const ADMIN_UID="tkMhiXyPjgNjp6PMdo7zXYHKhiD3";
+const app=initializeApp({
+  apiKey:"AIzaSyAsCsgRuJjA2eulyb_wQ4m_-fC5BRoR3n8",
+  authDomain:"perfect-store-777ad.firebaseapp.com",
+  projectId:"perfect-store-777ad",
+  storageBucket:"perfect-store-777ad.firebasestorage.app",
+  messagingSenderId:"118878531181",
+  appId:"1:118878531181:web:0ca1365055e53458961964"
+});
 const db=getFirestore(app),auth=getAuth(app),storage=getStorage(app),$=id=>document.getElementById(id);
 const adminMode=new URLSearchParams(location.search).get("admin")==="1";
-let lang=localStorage.getItem("storeLanguage")==="ar"?"ar":"en",category="",items=[],user=null,loaded=false,failed=false;
+let lang=localStorage.getItem("storeLanguage")==="ar"?"ar":"en";
+let category="",items=[],user=null,loaded=false,failed=false;
 const words={
-en:{welcome:"Welcome to Perfect Stores",loading:"Loading products...",empty:"No products are currently available.",error:"Could not load products.",order:"Order on WhatsApp",ask:"I would like to ask about ",edit:"Edit",del:"Delete",admin:"Admin panel",signin:"Sign in",save:"Save product",new:"New product",logout:"Sign out",saved:"Product saved.",about:"About us",aboutText:"Perfect Home offers furniture for your home, and Perfect Kids offers furniture for children and young people. We also offer El Maamoun mattresses.",services:"Our services",servicesText:"Furniture customization by dimensions, fabric and color. Storage until delivery. Living rooms, bedrooms, corner sofas and dining tables.",contact:"Contact us",address:"Saad Mohamed Saad Street, opposite Noor Mall, next to El Kababgy.",whatsapp:"Contact us on WhatsApp",imageHint:"Choose an image from your phone. It will upload when you save the product.",uploading:"Uploading image...",imageReady:"Image selected."},
-ar:{welcome:"أهلاً بك في Perfect Stores",loading:"جاري تحميل المنتجات...",empty:"لا توجد منتجات معروضة حالياً.",error:"تعذر تحميل المنتجات.",order:"اطلب على واتساب",ask:"أريد الاستفسار عن ",edit:"تعديل",del:"حذف",admin:"لوحة الإدارة",signin:"دخول",save:"حفظ المنتج",new:"منتج جديد",logout:"خروج",saved:"تم حفظ المنتج.",about:"من نحن",aboutText:"بيرفكت هوم للأثاث المنزلي وبيرفكت كيدز لأثاث الأطفال والشباب، ونوفر أيضاً مراتب المأمون.",services:"خدماتنا",servicesText:"تفصيل الأثاث حسب المقاسات والقماش واللون، والتخزين لحين التسليم. غرف معيشة ونوم وركن وسفر.",contact:"تواصل معنا",address:"شارع سعد محمد سعد، أمام نور مول، بجوار الكبابجي.",whatsapp:"تواصل معنا على واتساب",imageHint:"اختار صورة من معرض الموبايل، وهتترفع لما تحفظ المنتج.",uploading:"جاري رفع الصورة...",imageReady:"تم اختيار الصورة."}
+ en:{
+  welcome:"Welcome to Perfect Stores",loading:"Loading products...",empty:"No products are currently available.",error:"Could not load products.",
+  order:"Ask on WhatsApp",ask:"I would like to ask about ",edit:"Edit",del:"Delete",admin:"Admin panel",
+  signin:"Sign in",save:"Save product",new:"New product",logout:"Sign out",saved:"Product saved.",
+  about:"About us",aboutText:"Perfect Home offers furniture for your home, and Perfect Kids offers furniture for children and young people. We also offer El Maamoun mattresses.",
+  services:"Our services",servicesText:"Furniture customization by dimensions, fabric and color. Storage until delivery. Living rooms, bedrooms, corner sofas and dining tables.",
+  contact:"Contact us",address:"Saad Mohamed Saad Street, opposite Noor Mall, next to El Kababgy, El Mahalla El Kubra, Gharbia, Egypt.",
+  whatsapp:"WhatsApp",location:"Visit our showroom",directions:"Get Directions",openMap:"Open in Google Maps",
+  chooseImage:"Choose a product photo from your device",imageHint:"Image upload requires Firebase Storage to be activated and secured. If Storage asks you to upgrade, use an image URL for now; do not add a payment method just to continue.",
+  imageUrl:"Image URL (optional)",adminHint:"Sign in with the authorized administrator account."
+ },
+ ar:{
+  welcome:"أهلاً بك في Perfect Stores",loading:"جاري تحميل المنتجات...",empty:"لا توجد منتجات معروضة حالياً.",error:"تعذر تحميل المنتجات.",
+  order:"استفسر على واتساب",ask:"أريد الاستفسار عن ",edit:"تعديل",del:"حذف",admin:"لوحة الإدارة",
+  signin:"دخول",save:"حفظ المنتج",new:"منتج جديد",logout:"خروج",saved:"تم حفظ المنتج.",
+  about:"من نحن",aboutText:"بيرفكت هوم للأثاث المنزلي وبيرفكت كيدز لأثاث الأطفال والشباب، ونوفر أيضاً مراتب المأمون.",
+  services:"خدماتنا",servicesText:"تفصيل الأثاث حسب المقاسات والقماش واللون، والتخزين لحين التسليم. غرف معيشة ونوم وركن وسفر.",
+  contact:"تواصل معنا",address:"شارع سعد محمد سعد، أمام نور مول، بجوار الكبابجي، المحلة الكبرى، الغربية، مصر.",
+  whatsapp:"واتساب",location:"زوروا معرضنا",directions:"احصل على الاتجاهات",openMap:"افتح في خرائط Google",
+  chooseImage:"اختار صورة المنتج من جهازك",imageHint:"رفع الصور يحتاج تفعيل Firebase Storage وتأمين قواعده. لو طلب منك Storage ترقية، استخدم رابط صورة مؤقتاً ولا تضف وسيلة دفع لمجرد المتابعة.",
+  imageUrl:"رابط الصورة (اختياري)",adminHint:"سجّل الدخول بحساب الإدارة المصرّح به."
+ }
 };
 const t=k=>words[lang][k];
-function render(){
+function setLanguage(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  $("lang").textContent=lang==="en"?"العربية":"English";
- document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
- $("heading").textContent=category||t("welcome");$("products").replaceChildren();
- const visible=items.filter(i=>!category||i.category===category);
+ document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));
+}
+function resetEditor(){
+ $("editor").reset();$("pid").value="";$("photoPreview").hidden=true;$("photoPreview").removeAttribute("src");
+}
+function render(){
+ setLanguage();
+ $("heading").textContent=category||t("welcome");
+ $("products").replaceChildren();
+ const visible=items.filter(item=>!category||item.category===category);
  $("status").textContent=failed?t("error"):!loaded?t("loading"):visible.length?"":t("empty");
- for(const i of visible){
-  const card=document.createElement("article"),name=lang==="ar"?(i.nameAr||i.name):(i.name||i.nameAr);
-  if(i.photo){const img=document.createElement("img");img.src=i.photo;img.alt=name;card.append(img)}
+ document.querySelectorAll("[data-cat]").forEach(button=>button.classList.toggle("active",button.dataset.cat===category));
+ for(const item of visible){
+  const card=document.createElement("article");
+  const name=lang==="ar"?(item.nameAr||item.name):(item.name||item.nameAr||"");
+  if(item.photo){const img=document.createElement("img");img.src=item.photo;img.alt=name;img.loading="lazy";card.append(img);}
   const h=document.createElement("h3");h.textContent=name;card.append(h);
-  const d=document.createElement("p");d.textContent=lang==="ar"?(i.descAr||i.desc||""):(i.desc||i.descAr||"");card.append(d);
-  const price=document.createElement("p");price.textContent=i.price?i.price+(lang==="ar"?" جنيه":" EGP"):"";card.append(price);
-  const a=document.createElement("a");a.textContent=t("order");a.href="https://wa.me/201112821200?text="+encodeURIComponent(t("ask")+name);a.target="_blank";a.rel="noopener";card.append(a);
-  if(adminMode&&user){
-   const edit=document.createElement("button");edit.textContent=t("edit");
-   edit.onclick=()=>{for(const key of ["pid","cat","name","nameAr","price","desc","descAr","photo"])$(key).value=key==="pid"?i.id:key==="cat"?i.category:i[key]||"";$("photoFile").value="";$("photoPreview").hidden=!i.photo;if(i.photo)$("photoPreview").src=i.photo;$("editor").scrollIntoView()};
-   card.append(edit);
-   const del=document.createElement("button");del.textContent=t("del");
-   del.onclick=async()=>{if(confirm(t("del")+"?"))try{await deleteDoc(doc(db,"products",i.id))}catch(e){alert(e.message)}};
-   card.append(del);
+  const desc=document.createElement("p");desc.textContent=lang==="ar"?(item.descAr||item.desc||""):(item.desc||item.descAr||"");card.append(desc);
+  if(item.price!==undefined&&item.price!==null&&item.price!==""){const price=document.createElement("p");price.className="price";price.textContent=Number(item.price).toLocaleString()+" "+(lang==="ar"?"جنيه":"EGP");card.append(price);}
+  const actions=document.createElement("div");actions.className="actions";
+  const order=document.createElement("a");order.className="order";order.textContent=t("order");order.href="https://wa.me/201112821200?text="+encodeURIComponent(t("ask")+name);order.target="_blank";order.rel="noopener";actions.append(order);
+  if(adminMode&&user&&user.uid===ADMIN_UID){
+   const edit=document.createElement("button");edit.className="secondary";edit.textContent=t("edit");
+   edit.onclick=()=>{ $("pid").value=item.id;$("cat").value=item.category||"Perfect Home";$("name").value=item.name||"";$("nameAr").value=item.nameAr||"";$("price").value=item.price??"";$("desc").value=item.desc||"";$("descAr").value=item.descAr||"";$("photo").value=item.photo||"";$("photoFile").value="";$("photoPreview").hidden=!item.photo;if(item.photo)$("photoPreview").src=item.photo;$("editor").scrollIntoView({behavior:"smooth"});};
+   const del=document.createElement("button");del.className="danger";del.textContent=t("del");
+   del.onclick=async()=>{if(confirm(t("del")+"?")){try{await deleteDoc(doc(db,"products",item.id));}catch(error){alert(error.message);}}};
+   actions.append(edit,del);
   }
-  $("products").append(card);
+  card.append(actions);$("products").append(card);
  }
 }
-$("lang").onclick=()=>{lang=lang==="en"?"ar":"en";localStorage.setItem("storeLanguage",lang);render()};
-document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{category=category===b.dataset.cat?"":b.dataset.cat;render()});
+$("lang").onclick=()=>{lang=lang==="en"?"ar":"en";localStorage.setItem("storeLanguage",lang);render();};
+document.querySelectorAll("[data-cat]").forEach(button=>button.onclick=()=>{category=category===button.dataset.cat?"":button.dataset.cat;render();});
 $("admin").hidden=!adminMode;
-onSnapshot(collection(db,"products"),s=>{items=s.docs.map(d=>({...d.data(),id:d.id}));loaded=true;failed=false;render()},()=>{failed=true;render()});
-$("signin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){alert(e.message)}};
-$("logout").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{user=u;$("login").hidden=!adminMode||!!u;$("editor").hidden=!adminMode||!u;render()});
-$("photoFile").onchange=()=>{
- const file=$("photoFile").files[0];
- if(!file){$("photoPreview").hidden=true;return}
- if(!file.type.startsWith("image/")){alert("Please choose an image file.");$("photoFile").value="";return}
- $("photoPreview").src=URL.createObjectURL(file);$("photoPreview").hidden=false;$("uploadStatus").textContent=t("imageReady");
-};
-$("new").onclick=()=>{$("editor").reset();$("pid").value="";$("photoPreview").hidden=true;$("uploadStatus").textContent=""};
-$("editor").onsubmit=async e=>{
- e.preventDefault();
- const saveButton=$("editor").querySelector('button[type="submit"]');saveButton.disabled=true;
+onSnapshot(collection(db,"products"),snapshot=>{items=snapshot.docs.map(d=>({...d.data(),id:d.id}));loaded=true;failed=false;render();},()=>{failed=true;loaded=true;render();});
+$("signin").onclick=async()=>{
  try{
-  const data={category:$("cat").value,name:$("name").value.trim(),nameAr:$("nameAr").value.trim(),price:$("price").value,desc:$("desc").value.trim(),descAr:$("descAr").value.trim(),photo:$("photo").value.trim()};
-  const file=$("photoFile").files[0];
+  const credential=await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);
+  if(credential.user.uid!==ADMIN_UID){await signOut(auth);alert(lang==="ar"?"هذا الحساب غير مصرح له بلوحة الإدارة.":"This account is not authorized to access the admin panel.");}
+ }catch(error){alert(error.message);}
+};
+$("logout").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async currentUser=>{
+ if(currentUser&&currentUser.uid!==ADMIN_UID){await signOut(auth);user=null;}
+ else user=currentUser;
+ $("login").hidden=!!user;$("editor").hidden=!(adminMode&&user);render();
+});
+$("new").onclick=resetEditor;
+$("photoFile").addEventListener("change",()=>{
+ const file=$("photoFile").files[0];
+ if(!file){$("photoPreview").hidden=true;return;}
+ if(!file.type.startsWith("image/")){alert(lang==="ar"?"اختار ملف صورة فقط.":"Please choose an image file.");$("photoFile").value="";return;}
+ if(file.size>5*1024*1024){alert(lang==="ar"?"حجم الصورة لازم يكون أقل من 5 ميجابايت.":"Image must be smaller than 5 MB.");$("photoFile").value="";return;}
+ $("photoPreview").src=URL.createObjectURL(file);$("photoPreview").hidden=false;
+});
+$("photo").addEventListener("input",()=>{if(!$("photoFile").files[0]&&$("photo").value.trim()){$("photoPreview").src=$("photo").value.trim();$("photoPreview").hidden=false;}});
+$("editor").onsubmit=async event=>{
+ event.preventDefault();
+ if(!user||user.uid!==ADMIN_UID){alert("Admin access required.");return;}
+ const data={
+  category:$("cat").value,name:$("name").value.trim(),nameAr:$("nameAr").value.trim(),
+  price:$("price").value===""?"":Number($("price").value),desc:$("desc").value.trim(),
+  descAr:$("descAr").value.trim(),photo:$("photo").value.trim()
+ };
+ const file=$("photoFile").files[0];
+ try{
   if(file){
-   $("uploadStatus").textContent=t("uploading");
    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-   const path="products/"+Date.now()+"-"+safeName;
-   const uploaded=await uploadBytes(storageRef(storage,path),file,{contentType:file.type});
-   data.photo=await getDownloadURL(uploaded.ref);
+   const imageRef=storageRef(storage,"products/"+Date.now()+"-"+safeName);
+   await uploadBytes(imageRef,file,{contentType:file.type});
+   data.photo=await getDownloadURL(imageRef);
   }
   if($("pid").value)await updateDoc(doc(db,"products",$("pid").value),data);
   else await addDoc(collection(db,"products"),data);
-  $("editor").reset();$("pid").value="";$("photoPreview").hidden=true;$("uploadStatus").textContent="";alert(t("saved"));
- }catch(e){alert("Save/upload error: "+e.message);$("uploadStatus").textContent=e.message}
- finally{saveButton.disabled=false}
+  resetEditor();alert(t("saved"));
+ }catch(error){
+  alert((lang==="ar"?"تعذر حفظ المنتج أو رفع الصورة: ":"Could not save product or upload image: ")+error.message);
+ }
 };
 render();
 </script>
+</body>
 </html>
