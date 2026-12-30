@@ -1,20 +1,112 @@
-<!doctype html><html lang="en" dir="ltr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Perfect Stores</title>
+<!doctype html>
+<html lang="en" dir="ltr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perfect Stores</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#faf7f1;color:#173453;font:18px Arial}header,main,footer{padding:18px}main,footer{max-width:950px;margin:auto}header{background:#173453;color:white}button,input,textarea,select{font:inherit;padding:12px;border-radius:10px;border:1px solid #9aaec1;margin:5px;max-width:100%}button{background:#235b94;color:white;cursor:pointer}input,textarea{width:min(100%,420px)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}article,#admin{background:white;padding:14px;border-radius:14px}article img{width:100%;height:180px;object-fit:cover}a{color:#235b94}[hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:0;background:#faf7f1;color:#173453;font:18px Arial}header,main,footer{padding:18px}main,footer{max-width:950px;margin:auto}header{background:#173453;color:white}button,input,textarea,select{font:inherit;padding:12px;border-radius:10px;border:1px solid #9aaec1;margin:5px;max-width:100%}button{background:#235b94;color:white;cursor:pointer}input,textarea{width:min(100%,420px)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}article,#admin{background:white;padding:14px;border-radius:14px}article img{width:100%;height:180px;object-fit:cover}a{color:#235b94}[hidden]{display:none!important}.hint{font-size:14px;color:#52677c}.preview{display:block;max-width:260px;max-height:200px;object-fit:contain;margin:8px}
 </style>
 <header><h1>Perfect Stores</h1><p>Perfect Home · Perfect Kids · El Maamoun</p><button id="lang">العربية</button></header>
-<main><nav><button data-cat="Perfect Home">Perfect Home</button><button data-cat="Perfect Kids">Perfect Kids</button><button data-cat="El Maamoun">El Maamoun</button></nav><h2 id="heading"></h2><p id="status"></p><section class="cards" id="products"></section>
-<section id="admin" hidden><h2 data-t="admin"></h2><div id="login"><input id="email" type="email" placeholder="Admin email"><input id="pass" type="password" placeholder="Password"><button id="signin" data-t="signin"></button></div><form id="editor" hidden><input id="pid" type="hidden"><select id="cat"><option>Perfect Home</option><option>Perfect Kids</option><option>El Maamoun</option></select><input id="name" required placeholder="Product name (English)"><input id="nameAr" dir="rtl" placeholder="اسم المنتج بالعربي"><input id="price" type="number" min="0" placeholder="Price (EGP)"><textarea id="desc" placeholder="Description (English)"></textarea><textarea id="descAr" dir="rtl" placeholder="الوصف بالعربي"></textarea><input id="photo" type="url" placeholder="Image URL"><button type="submit" data-t="save"></button><button type="button" id="new" data-t="new"></button><button type="button" id="logout" data-t="logout"></button></form></section></main>
+<main>
+<nav><button data-cat="Perfect Home">Perfect Home</button><button data-cat="Perfect Kids">Perfect Kids</button><button data-cat="El Maamoun">El Maamoun</button></nav>
+<h2 id="heading"></h2><p id="status"></p><section class="cards" id="products"></section>
+<section id="admin" hidden>
+<h2 data-t="admin"></h2>
+<div id="login"><input id="email" type="email" placeholder="Admin email"><input id="pass" type="password" placeholder="Password"><button id="signin" data-t="signin"></button></div>
+<form id="editor" hidden>
+<input id="pid" type="hidden">
+<select id="cat"><option>Perfect Home</option><option>Perfect Kids</option><option>El Maamoun</option></select>
+<input id="name" required placeholder="Product name (English)">
+<input id="nameAr" dir="rtl" placeholder="اسم المنتج بالعربي">
+<input id="price" type="number" min="0" placeholder="Price (EGP)">
+<textarea id="desc" placeholder="Description (English)"></textarea>
+<textarea id="descAr" dir="rtl" placeholder="الوصف بالعربي"></textarea>
+<label for="photoFile">Product image / صورة المنتج</label>
+<input id="photoFile" type="file" accept="image/*">
+<img id="photoPreview" class="preview" hidden alt="Image preview">
+<p class="hint" data-t="imageHint"></p>
+<input id="photo" type="url" placeholder="Optional image URL">
+<p id="uploadStatus" class="hint"></p>
+<button type="submit" data-t="save"></button>
+<button type="button" id="new" data-t="new"></button>
+<button type="button" id="logout" data-t="logout"></button>
+</form>
+</section>
+</main>
 <footer><hr><h2 data-t="about"></h2><p data-t="aboutText"></p><h3 data-t="services"></h3><p data-t="servicesText"></p><h3 data-t="contact"></h3><p data-t="address"></p><p dir="ltr"><a href="tel:01112821200">01112821200</a> · <a href="tel:0402387707">0402387707</a></p><a href="https://wa.me/201112821200" data-t="whatsapp"></a></footer>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getFirestore,collection,onSnapshot,addDoc,updateDoc,deleteDoc,doc} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {getStorage,ref as storageRef,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
+
 const app=initializeApp({apiKey:"AIzaSyAsCsgRuJjA2eulyb_wQ4m_-fC5BRoR3n8",authDomain:"perfect-store-777ad.firebaseapp.com",projectId:"perfect-store-777ad",storageBucket:"perfect-store-777ad.firebasestorage.app",messagingSenderId:"118878531181",appId:"1:118878531181:web:0ca1365055e53458961964"});
-const db=getFirestore(app),auth=getAuth(app),$=id=>document.getElementById(id);
+const db=getFirestore(app),auth=getAuth(app),storage=getStorage(app),$=id=>document.getElementById(id);
+const adminMode=new URLSearchParams(location.search).get("admin")==="1";
 let lang=localStorage.getItem("storeLanguage")==="ar"?"ar":"en",category="",items=[],user=null,loaded=false,failed=false;
-const words={en:{welcome:"Welcome to Perfect Stores",loading:"Loading products...",empty:"No products are currently available.",error:"Could not load products.",order:"Order on WhatsApp",ask:"I would like to ask about ",edit:"Edit",del:"Delete",admin:"Admin panel",signin:"Sign in",save:"Save product",new:"New product",logout:"Sign out",saved:"Product saved.",about:"About us",aboutText:"Perfect Home offers furniture for your home, and Perfect Kids offers furniture for children and young people. We also offer El Maamoun mattresses.",services:"Our services",servicesText:"Furniture customization by dimensions, fabric and color. Storage until delivery. Living rooms, bedrooms, corner sofas and dining tables.",contact:"Contact us",address:"Saad Mohamed Saad Street, opposite Noor Mall, next to El Kababgy.",whatsapp:"Contact us on WhatsApp"},ar:{welcome:"أهلاً بك في Perfect Stores",loading:"جاري تحميل المنتجات...",empty:"لا توجد منتجات معروضة حالياً.",error:"تعذر تحميل المنتجات.",order:"اطلب على واتساب",ask:"أريد الاستفسار عن ",edit:"تعديل",del:"حذف",admin:"لوحة الإدارة",signin:"دخول",save:"حفظ المنتج",new:"منتج جديد",logout:"خروج",saved:"تم حفظ المنتج.",about:"من نحن",aboutText:"بيرفكت هوم للأثاث المنزلي وبيرفكت كيدز لأثاث الأطفال والشباب، ونوفر أيضاً مراتب المأمون.",services:"خدماتنا",servicesText:"تفصيل الأثاث حسب المقاسات والقماش واللون، والتخزين لحين التسليم. غرف معيشة ونوم وركن وسفر.",contact:"تواصل معنا",address:"شارع سعد محمد سعد، أمام نور مول، بجوار الكبابجي.",whatsapp:"تواصل معنا على واتساب"}};
+const words={
+en:{welcome:"Welcome to Perfect Stores",loading:"Loading products...",empty:"No products are currently available.",error:"Could not load products.",order:"Order on WhatsApp",ask:"I would like to ask about ",edit:"Edit",del:"Delete",admin:"Admin panel",signin:"Sign in",save:"Save product",new:"New product",logout:"Sign out",saved:"Product saved.",about:"About us",aboutText:"Perfect Home offers furniture for your home, and Perfect Kids offers furniture for children and young people. We also offer El Maamoun mattresses.",services:"Our services",servicesText:"Furniture customization by dimensions, fabric and color. Storage until delivery. Living rooms, bedrooms, corner sofas and dining tables.",contact:"Contact us",address:"Saad Mohamed Saad Street, opposite Noor Mall, next to El Kababgy.",whatsapp:"Contact us on WhatsApp",imageHint:"Choose an image from your phone. It will upload when you save the product.",uploading:"Uploading image...",imageReady:"Image selected."},
+ar:{welcome:"أهلاً بك في Perfect Stores",loading:"جاري تحميل المنتجات...",empty:"لا توجد منتجات معروضة حالياً.",error:"تعذر تحميل المنتجات.",order:"اطلب على واتساب",ask:"أريد الاستفسار عن ",edit:"تعديل",del:"حذف",admin:"لوحة الإدارة",signin:"دخول",save:"حفظ المنتج",new:"منتج جديد",logout:"خروج",saved:"تم حفظ المنتج.",about:"من نحن",aboutText:"بيرفكت هوم للأثاث المنزلي وبيرفكت كيدز لأثاث الأطفال والشباب، ونوفر أيضاً مراتب المأمون.",services:"خدماتنا",servicesText:"تفصيل الأثاث حسب المقاسات والقماش واللون، والتخزين لحين التسليم. غرف معيشة ونوم وركن وسفر.",contact:"تواصل معنا",address:"شارع سعد محمد سعد، أمام نور مول، بجوار الكبابجي.",whatsapp:"تواصل معنا على واتساب",imageHint:"اختار صورة من معرض الموبايل، وهتترفع لما تحفظ المنتج.",uploading:"جاري رفع الصورة...",imageReady:"تم اختيار الصورة."}
+};
 const t=k=>words[lang][k];
-function render(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("lang").textContent=lang==="en"?"العربية":"English";document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("heading").textContent=category||t("welcome");$("products").replaceChildren();const visible=items.filter(i=>!category||i.category===category);$("status").textContent=failed?t("error"):!loaded?t("loading"):visible.length?"":t("empty");for(const i of visible){const card=document.createElement("article"),name=lang==="ar"?(i.nameAr||i.name):(i.name||i.nameAr);if(i.photo){const img=document.createElement("img");img.src=i.photo;img.alt=name;card.append(img)}const h=document.createElement("h3");h.textContent=name;card.append(h);const d=document.createElement("p");d.textContent=lang==="ar"?(i.descAr||i.desc||""):(i.desc||i.descAr||"");card.append(d);const price=document.createElement("p");price.textContent=i.price?i.price+(lang==="ar"?" جنيه":" EGP"):"";card.append(price);const a=document.createElement("a");a.textContent=t("order");a.href="https://wa.me/201112821200?text="+encodeURIComponent(t("ask")+name);a.target="_blank";a.rel="noopener";card.append(a);if(user){const edit=document.createElement("button");edit.textContent=t("edit");edit.onclick=()=>{for(const key of ["pid","cat","name","nameAr","price","desc","descAr","photo"])$(key).value=key==="pid"?i.id:key==="cat"?i.category:i[key]||"";$("editor").scrollIntoView()};card.append(edit);const del=document.createElement("button");del.textContent=t("del");del.onclick=async()=>{if(confirm(t("del")+"?"))try{await deleteDoc(doc(db,"products",i.id))}catch(e){alert(e.message)}};card.append(del)}$("products").append(card)}}
-$("lang").onclick=()=>{lang=lang==="en"?"ar":"en";localStorage.setItem("storeLanguage",lang);render()};document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{category=category===b.dataset.cat?"":b.dataset.cat;render()});$("admin").hidden=new URLSearchParams(location.search).get("admin")!=="1";onSnapshot(collection(db,"products"),s=>{items=s.docs.map(d=>({...d.data(),id:d.id}));loaded=true;failed=false;render()},()=>{failed=true;render()});$("signin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){alert(e.message)}};$("logout").onclick=()=>signOut(auth);onAuthStateChanged(auth,u=>{user=u;$("login").hidden=!!u;$("editor").hidden=!u;render()});$("new").onclick=()=>{$("editor").reset();$("pid").value=""};$("editor").onsubmit=async e=>{e.preventDefault();const data={};for(const k of ["cat","name","nameAr","price","desc","descAr","photo"])data[k==="cat"?"category":k]=$(k).value;try{if($("pid").value)await updateDoc(doc(db,"products",$("pid").value),data);else await addDoc(collection(db,"products"),data);$("editor").reset();$("pid").value="";alert(t("saved"))}catch(e){alert(e.message)}};render();
-</script></html>
+function render(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ $("lang").textContent=lang==="en"?"العربية":"English";
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+ $("heading").textContent=category||t("welcome");$("products").replaceChildren();
+ const visible=items.filter(i=>!category||i.category===category);
+ $("status").textContent=failed?t("error"):!loaded?t("loading"):visible.length?"":t("empty");
+ for(const i of visible){
+  const card=document.createElement("article"),name=lang==="ar"?(i.nameAr||i.name):(i.name||i.nameAr);
+  if(i.photo){const img=document.createElement("img");img.src=i.photo;img.alt=name;card.append(img)}
+  const h=document.createElement("h3");h.textContent=name;card.append(h);
+  const d=document.createElement("p");d.textContent=lang==="ar"?(i.descAr||i.desc||""):(i.desc||i.descAr||"");card.append(d);
+  const price=document.createElement("p");price.textContent=i.price?i.price+(lang==="ar"?" جنيه":" EGP"):"";card.append(price);
+  const a=document.createElement("a");a.textContent=t("order");a.href="https://wa.me/201112821200?text="+encodeURIComponent(t("ask")+name);a.target="_blank";a.rel="noopener";card.append(a);
+  if(adminMode&&user){
+   const edit=document.createElement("button");edit.textContent=t("edit");
+   edit.onclick=()=>{for(const key of ["pid","cat","name","nameAr","price","desc","descAr","photo"])$(key).value=key==="pid"?i.id:key==="cat"?i.category:i[key]||"";$("photoFile").value="";$("photoPreview").hidden=!i.photo;if(i.photo)$("photoPreview").src=i.photo;$("editor").scrollIntoView()};
+   card.append(edit);
+   const del=document.createElement("button");del.textContent=t("del");
+   del.onclick=async()=>{if(confirm(t("del")+"?"))try{await deleteDoc(doc(db,"products",i.id))}catch(e){alert(e.message)}};
+   card.append(del);
+  }
+  $("products").append(card);
+ }
+}
+$("lang").onclick=()=>{lang=lang==="en"?"ar":"en";localStorage.setItem("storeLanguage",lang);render()};
+document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{category=category===b.dataset.cat?"":b.dataset.cat;render()});
+$("admin").hidden=!adminMode;
+onSnapshot(collection(db,"products"),s=>{items=s.docs.map(d=>({...d.data(),id:d.id}));loaded=true;failed=false;render()},()=>{failed=true;render()});
+$("signin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){alert(e.message)}};
+$("logout").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{user=u;$("login").hidden=!adminMode||!!u;$("editor").hidden=!adminMode||!u;render()});
+$("photoFile").onchange=()=>{
+ const file=$("photoFile").files[0];
+ if(!file){$("photoPreview").hidden=true;return}
+ if(!file.type.startsWith("image/")){alert("Please choose an image file.");$("photoFile").value="";return}
+ $("photoPreview").src=URL.createObjectURL(file);$("photoPreview").hidden=false;$("uploadStatus").textContent=t("imageReady");
+};
+$("new").onclick=()=>{$("editor").reset();$("pid").value="";$("photoPreview").hidden=true;$("uploadStatus").textContent=""};
+$("editor").onsubmit=async e=>{
+ e.preventDefault();
+ const saveButton=$("editor").querySelector('button[type="submit"]');saveButton.disabled=true;
+ try{
+  const data={category:$("cat").value,name:$("name").value.trim(),nameAr:$("nameAr").value.trim(),price:$("price").value,desc:$("desc").value.trim(),descAr:$("descAr").value.trim(),photo:$("photo").value.trim()};
+  const file=$("photoFile").files[0];
+  if(file){
+   $("uploadStatus").textContent=t("uploading");
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const path="products/"+Date.now()+"-"+safeName;
+   const uploaded=await uploadBytes(storageRef(storage,path),file,{contentType:file.type});
+   data.photo=await getDownloadURL(uploaded.ref);
+  }
+  if($("pid").value)await updateDoc(doc(db,"products",$("pid").value),data);
+  else await addDoc(collection(db,"products"),data);
+  $("editor").reset();$("pid").value="";$("photoPreview").hidden=true;$("uploadStatus").textContent="";alert(t("saved"));
+ }catch(e){alert("Save/upload error: "+e.message);$("uploadStatus").textContent=e.message}
+ finally{saveButton.disabled=false}
+};
+render();
+</script>
+</html>
