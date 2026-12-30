@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,49 +27,52 @@
   <header>
     <h1>Perfect Stores</h1>
     <span>Perfect Home · Perfect Kids · El Maamoun</span>
+    <button type="button" id="languageToggle" aria-label="Change language">العربية</button>
   </header>
 
   <main>
-    <nav aria-label="الأقسام">
-      <button type="button" data-category="">الرئيسية</button>
+    <nav data-i18n-aria="sections" aria-label="Sections">
+      <button type="button" data-category="" data-i18n="home">Home</button>
       <button type="button" data-category="Perfect Home">Perfect Home</button>
       <button type="button" data-category="Perfect Kids">Perfect Kids</button>
       <button type="button" data-category="El Maamoun">El Maamoun</button>
-      <button type="button" id="adminToggle">الإدارة</button>
+      <button type="button" id="adminToggle" data-i18n="admin">Admin</button>
     </nav>
 
-    <h2 id="heading">أهلاً بك في Perfect Stores</h2>
-    <p id="status">جارٍ الاتصال بالمتجر...</p>
+    <h2 id="heading">Welcome to Perfect Stores</h2>
+    <p id="status">Connecting to the store...</p>
     <section class="cards" id="products"></section>
 
     <section id="admin" hidden>
       <hr>
-      <h2>لوحة الإدارة</h2>
+      <h2 data-i18n="adminPanel">Admin panel</h2>
       <div id="login">
-        <p>سجّل الدخول بحساب المدير الذي أنشأته في Firebase Authentication.</p>
-        <input id="email" type="email" placeholder="بريد المدير" autocomplete="username">
-        <input id="pass" type="password" placeholder="كلمة المرور" autocomplete="current-password">
-        <button type="button" id="signin">دخول</button>
+        <p data-i18n="loginInfo">Sign in with your Firebase administrator account.</p>
+        <input id="email" type="email" data-i18n-placeholder="email" placeholder="Admin email" autocomplete="username">
+        <input id="pass" type="password" data-i18n-placeholder="password" placeholder="Password" autocomplete="current-password">
+        <button type="button" id="signin" data-i18n="signIn">Sign in</button>
       </div>
 
       <form id="editor" hidden>
         <input id="pid" type="hidden">
-        <label for="cat">القسم</label><br>
+        <label for="cat" data-i18n="category">Category</label><br>
         <select id="cat">
           <option>Perfect Home</option>
           <option>Perfect Kids</option>
           <option>El Maamoun</option>
         </select><br>
-        <input id="name" required placeholder="اسم المنتج">
-        <input id="price" type="number" min="0" placeholder="السعر بالجنيه">
-        <textarea id="desc" rows="3" placeholder="وصف المنتج"></textarea>
-        <input id="photo" type="url" placeholder="رابط الصورة (اختياري)">
+        <input id="name" required data-i18n-placeholder="nameEn" placeholder="Product name (English)">
+        <input id="nameAr" dir="rtl" data-i18n-placeholder="nameAr" placeholder="Product name (Arabic)">
+        <input id="price" type="number" min="0" data-i18n-placeholder="price" placeholder="Price (EGP)">
+        <textarea id="desc" rows="3" data-i18n-placeholder="descEn" placeholder="Product description (English)"></textarea>
+        <textarea id="descAr" rows="3" dir="rtl" data-i18n-placeholder="descAr" placeholder="Product description (Arabic)"></textarea>
+        <input id="photo" type="url" data-i18n-placeholder="photo" placeholder="Image URL (optional)">
         <br>
-        <button type="submit">حفظ المنتج</button>
-        <button type="button" id="newProduct">منتج جديد</button>
-        <button type="button" id="logout">خروج</button>
+        <button type="submit" data-i18n="save">Save product</button>
+        <button type="button" id="newProduct" data-i18n="newProduct">New product</button>
+        <button type="button" id="logout" data-i18n="logout">Sign out</button>
       </form>
-      <p class="muted">إضافة المنتجات وتعديلها وحذفها تحتاج تسجيل دخول المدير وصلاحيات Firestore الصحيحة.</p>
+      <p class="muted" data-i18n="adminNote">Adding, editing and deleting products requires an authorized administrator account.</p>
     </section>
   </main>
 
@@ -103,8 +106,10 @@
     const pidInput = $("#pid");
     const categoryInput = $("#cat");
     const nameInput = $("#name");
+    const nameArInput = $("#nameAr");
     const priceInput = $("#price");
     const descInput = $("#desc");
+    const descArInput = $("#descAr");
     const photoInput = $("#photo");
 
     const whatsappNumber = "201112821200";
@@ -112,44 +117,69 @@
     let items = [];
     let currentUser = null;
     let db;
+    let language = localStorage.getItem("storeLanguage") === "ar" ? "ar" : "en";
+    let loadError = false;
+    const translations = {
+      en: {home:"Home",admin:"Admin",sections:"Store sections",welcome:"Welcome to Perfect Stores",empty:"No products are currently available.",loadError:"Could not load products. Please try again later.",product:"Product",order:"Order on WhatsApp",orderText:"I would like to ask about ",edit:"Edit",delete:"Delete",confirmDelete:"Delete this product?",deleteError:"Could not delete the product: ",adminPanel:"Admin panel",loginInfo:"Sign in with your Firebase administrator account.",email:"Admin email",password:"Password",signIn:"Sign in",category:"Category",nameEn:"Product name (English)",nameAr:"Product name (Arabic)",price:"Price (EGP)",descEn:"Product description (English)",descAr:"Product description (Arabic)",photo:"Image URL (optional)",save:"Save product",newProduct:"New product",logout:"Sign out",adminNote:"Adding, editing and deleting products requires an authorized administrator account.",signInError:"Could not sign in: ",signOutError:"Could not sign out: ",saved:"Product saved.",saveError:"Could not save: "},
+      ar: {home:"الرئيسية",admin:"الإدارة",sections:"أقسام المتجر",welcome:"أهلاً بك في Perfect Stores",empty:"لا توجد منتجات معروضة حالياً.",loadError:"تعذر تحميل المنتجات. حاول مرة أخرى لاحقاً.",product:"منتج",order:"اطلب على واتساب",orderText:"أريد الاستفسار عن ",edit:"تعديل",delete:"حذف",confirmDelete:"هل تريد حذف هذا المنتج؟",deleteError:"تعذر حذف المنتج: ",adminPanel:"لوحة الإدارة",loginInfo:"سجّل الدخول بحساب المدير الذي أنشأته في Firebase Authentication.",email:"بريد المدير",password:"كلمة المرور",signIn:"دخول",category:"القسم",nameEn:"اسم المنتج بالإنجليزية",nameAr:"اسم المنتج بالعربية",price:"السعر بالجنيه",descEn:"وصف المنتج بالإنجليزية",descAr:"وصف المنتج بالعربية",photo:"رابط الصورة (اختياري)",save:"حفظ المنتج",newProduct:"منتج جديد",logout:"خروج",adminNote:"إضافة المنتجات وتعديلها وحذفها تحتاج حساب مدير مصرح له.",signInError:"تعذر تسجيل الدخول: ",signOutError:"تعذر تسجيل الخروج: ",saved:"تم حفظ المنتج.",saveError:"تعذر الحفظ: "}
+    };
+    const t = key => translations[language][key];
+    function applyLanguage() {
+      document.documentElement.lang = language;
+      document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => el.placeholder = t(el.dataset.i18nPlaceholder));
+      document.querySelectorAll("[data-i18n-aria]").forEach(el => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
+      $("#languageToggle").textContent = language === "en" ? "العربية" : "English";
+      $("#languageToggle").setAttribute("aria-label", language === "en" ? "Switch to Arabic" : "التغيير إلى الإنجليزية");
+      render();
+    }
+    $("#languageToggle").addEventListener("click", () => {
+      language = language === "en" ? "ar" : "en";
+      localStorage.setItem("storeLanguage", language);
+      applyLanguage();
+    });
 
     function render() {
-      heading.textContent = category || "أهلاً بك في Perfect Stores";
+      heading.textContent = category || t("welcome");
       productsEl.replaceChildren();
 
+      if (loadError) { statusText.textContent = t("loadError"); return; }
       const visibleItems = items.filter(item => !category || item.category === category);
       if (!visibleItems.length) {
-        statusText.textContent = "لا توجد منتجات معروضة حالياً.";
+        statusText.textContent = t(loadError ? "loadError" : "empty");
         return;
       }
 
       statusText.textContent = "";
       for (const item of visibleItems) {
         const card = document.createElement("article");
+        const displayName = language === "ar" ? (item.nameAr || item.name || t("product")) : (item.name || item.nameAr || t("product"));
+        const displayDesc = language === "ar" ? (item.descAr || item.desc || "") : (item.desc || item.descAr || "");
 
         if (item.photo) {
           const img = document.createElement("img");
           img.src = item.photo;
-          img.alt = item.name || "صورة المنتج";
+          img.alt = displayName;
           img.loading = "lazy";
           card.append(img);
         }
 
         const title = document.createElement("h3");
-        title.textContent = item.name || "منتج";
+        title.textContent = displayName;
         card.append(title);
 
         const description = document.createElement("p");
-        description.textContent = item.desc || "";
+        description.textContent = displayDesc;
         card.append(description);
 
         const price = document.createElement("p");
-        price.textContent = item.price ? `${item.price} جنيه` : "";
+        price.textContent = item.price ? `${item.price} ${language === "ar" ? "جنيه" : "EGP"}` : "";
         card.append(price);
 
         const orderLink = document.createElement("a");
-        orderLink.textContent = "اطلب على واتساب";
-        orderLink.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("أريد الاستفسار عن " + (item.name || "المنتج"))}`;
+        orderLink.textContent = t("order");
+        orderLink.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(t("orderText") + displayName)}`;
         orderLink.target = "_blank";
         orderLink.rel = "noopener";
         card.append(orderLink);
@@ -157,13 +187,15 @@
         if (currentUser) {
           const editButton = document.createElement("button");
           editButton.type = "button";
-          editButton.textContent = "تعديل";
+          editButton.textContent = t("edit");
           editButton.addEventListener("click", () => {
             pidInput.value = item.id;
             categoryInput.value = item.category || "Perfect Home";
             nameInput.value = item.name || "";
+            nameArInput.value = item.nameAr || "";
             priceInput.value = item.price || "";
             descInput.value = item.desc || "";
+            descArInput.value = item.descAr || "";
             photoInput.value = item.photo || "";
             editor.scrollIntoView({behavior:"smooth", block:"center"});
           });
@@ -171,13 +203,13 @@
 
           const deleteButton = document.createElement("button");
           deleteButton.type = "button";
-          deleteButton.textContent = "حذف";
+          deleteButton.textContent = t("delete");
           deleteButton.addEventListener("click", async () => {
-            if (confirm("هل تريد حذف هذا المنتج؟")) {
+            if (confirm(t("confirmDelete"))) {
               try {
                 await deleteDoc(doc(db, "products", item.id));
               } catch (error) {
-                alert("تعذر حذف المنتج: " + error.message);
+                alert(t("deleteError") + error.message);
               }
             }
           });
@@ -204,24 +236,28 @@
       pidInput.value = "";
     });
 
+    applyLanguage();
+
     try {
       const app = initializeApp(firebaseConfig);
       db = getFirestore(app);
       const auth = getAuth(app);
 
       onSnapshot(collection(db, "products"), snapshot => {
+        loadError = false;
         items = snapshot.docs.map(document => ({ id: document.id, ...document.data() }));
         render();
       }, error => {
         console.error(error);
-        statusText.textContent = "تعذر تحميل المنتجات. راجع إعدادات وقواعد Firestore.";
+        loadError = true;
+        render();
       });
 
       $("#signin").addEventListener("click", async () => {
         try {
           await signInWithEmailAndPassword(auth, emailInput.value.trim(), passInput.value);
         } catch (error) {
-          alert("تعذر تسجيل الدخول: " + error.message);
+          alert(t("signInError") + error.message);
         }
       });
 
@@ -229,7 +265,7 @@
         try {
           await signOut(auth);
         } catch (error) {
-          alert("تعذر تسجيل الخروج: " + error.message);
+          alert(t("signOutError") + error.message);
         }
       });
 
@@ -245,8 +281,10 @@
         const data = {
           category: categoryInput.value,
           name: nameInput.value.trim(),
+          nameAr: nameArInput.value.trim(),
           price: priceInput.value,
           desc: descInput.value.trim(),
+          descAr: descArInput.value.trim(),
           photo: photoInput.value.trim()
         };
 
@@ -258,14 +296,15 @@
           }
           editor.reset();
           pidInput.value = "";
-          alert("تم حفظ المنتج.");
+          alert(t("saved"));
         } catch (error) {
-          alert("تعذر الحفظ: " + error.message);
+          alert(t("saveError") + error.message);
         }
       });
     } catch (error) {
       console.error(error);
-      statusText.textContent = "حدث خطأ في تشغيل Firebase. راجع إعدادات المشروع.";
+      loadError = true;
+      render();
     }
   </script>
 </body>
