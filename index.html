@@ -70,7 +70,7 @@ footer .wrap{padding-top:28px;padding-bottom:28px}footer h2,footer h3{color:#ffd
 <button data-cat="El Maamoun" type="button">El Maamoun</button>
 <button data-t="offers" id="offersTab" type="button">🎁 Offers</button>
 </nav>
-<div class="actions" hidden="" id="subcats"></div><div class="actions"><select id="sort"><option value="new">Newest First</option><option value="old">Oldest First</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></div><h2 id="heading"></h2>
+<div class="actions" hidden="" id="subcats"></div><h2 id="heading"></h2>
 <p class="muted" id="status"></p>
 <section class="cards" id="products"></section>
 <section class="panel" hidden="" id="admin">
@@ -231,13 +231,14 @@ $("subcat").replaceChildren(...categories.map(c=>new Option(c,c)));
 const benefitsEn=["Authorized Dealer of El Maamoun Mattresses — comfort and quality.","Premium materials and fabrics in collaboration with Naguib Selim Fabrics.","Choose colors and fabrics that match your taste.","Custom dimensions to fit your space.","Storage available until delivery.","Delivery and installation at special prices.","Ongoing offers."];
 const benefitsAr=["وكيل شركة المأمون للمراتب — راحة وجودة.","أجود الخامات والأقمشة بالتعاون مع جيم سليم للأقمشة.","اختيار الألوان وأنواع الأقمشة حسب ذوقك.","تغيير المقاسات حسب المساحة.","التخزين متاح لحين الاستلام.","توصيل وتركيب بأسعار خاصة.","عروض مستمرة."];
 const storeName=new URLSearchParams(location.search).get('store');
-const storePage=['Perfect Home','Perfect Kids'].includes(storeName);
+const storePage=['Perfect Home','Perfect Kids','El Maamoun','Offers'].includes(storeName);
+const storeLabel=storeName==='Offers'?'🎁 Offers':storeName;
 function renderCategories(){
  $('categories').hidden=storePage;
  $('backStore').hidden=!storePage;
  $('backStore').textContent=lang==='ar'?'الرجوع إلى Perfect Stores':'← Back to Perfect Stores';
  const pic=$('storePicture');pic.hidden=!storePage;
- if(storePage){const product=items.find(x=>x.category===storeName&&x.photo);const key=product?.photo||'';if(pic.dataset.key!==key||!pic.childNodes.length){pic.replaceChildren();pic.dataset.key=key;if(key){const img=document.createElement('img');img.decoding='async';img.src=key;img.alt=storeName;pic.append(img);}else{const h=document.createElement('strong');h.textContent=storeName;pic.append(h);}}}
+ if(storePage){const product=items.find(x=>(storeName==='Offers'?x.isOffer===true:x.category===storeName)&&x.photo);const key=product?.photo||'';if(pic.dataset.key!==key||!pic.childNodes.length){pic.replaceChildren();pic.dataset.key=key;if(key){const img=document.createElement('img');img.decoding='async';img.src=key;img.alt=storeLabel;pic.append(img);}else{const h=document.createElement('strong');h.textContent=storeLabel;pic.append(h);}}}
 
  $("subcats").hidden=!['Perfect Home','Perfect Kids'].includes(storePage?storeName:category);
  $("subcats").replaceChildren(...categories.map((c,i)=>{const b=document.createElement('button');b.textContent=lang==='ar'?categoriesAr[i]:c;b.onclick=()=>{subcategory=subcategory===c?'':c;render();};b.classList.toggle('active',subcategory===c);return b;}));
@@ -248,11 +249,12 @@ function render(){
  if(storePage)$("offersTab").hidden=true;
  setLanguage();renderCategories();
  if(storePage){document.querySelectorAll(".christmas-hero").forEach(e=>e.hidden=true);}
- $("heading").textContent=(storePage?storeName:category)||t("welcome");
+ $("heading").hidden=!storePage; $("status").hidden=!storePage; $("products").hidden=!storePage;
+ $("heading").textContent=storePage?(storeName==="Offers"?t("offers"):storeName):t("welcome");
  $("products").replaceChildren();
- const offersOnly=!storePage&&category==="__offers__";
+ const offersOnly=storeName==="Offers";
  const visible=items.filter(item=>(offersOnly?item.isOffer===true:(storePage?item.category===storeName:(!category||item.category===category)))&&(!subcategory||item.subcategory===subcategory));
- const mode=$("sort").value;visible.sort((a,b)=>mode==="low"?Number(a.price)-Number(b.price):mode==="high"?Number(b.price)-Number(a.price):mode==="old"?(a.createdAt||0)-(b.createdAt||0):(b.createdAt||0)-(a.createdAt||0));
+ visible.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
  $("status").textContent=failed?t("error"):!loaded?t("loading"):visible.length?"":(offersOnly?t("noOffers"):t("empty"));
  document.querySelectorAll("[data-cat]").forEach(button=>button.classList.toggle("active",button.dataset.cat===category));
  $("offersTab").classList.toggle("active",offersOnly);
@@ -278,9 +280,8 @@ function render(){
  }
 }
 $("lang").onclick=()=>{lang=lang==="en"?"ar":"en";localStorage.setItem("storeLanguage",lang);render();};
-document.querySelectorAll("[data-cat]").forEach(button=>button.onclick=()=>{if(["Perfect Home","Perfect Kids"].includes(button.dataset.cat)){location.href="?store="+encodeURIComponent(button.dataset.cat);return;}category=category===button.dataset.cat?"":button.dataset.cat;subcategory="";render();});
-$("offersTab").onclick=()=>{category=category==="__offers__"?"":"__offers__";subcategory="";render();};
-$("sort").onchange=render;
+document.querySelectorAll("[data-cat]").forEach(button=>button.onclick=()=>{location.href="?store="+encodeURIComponent(button.dataset.cat);});
+$("offersTab").onclick=()=>{location.href="?store=Offers";};
 $("admin").hidden=!adminMode;
 onSnapshot(collection(db,"products"),snapshot=>{items=snapshot.docs.map(d=>({...d.data(),id:d.id}));loaded=true;failed=false;render();},()=>{failed=true;loaded=true;render();});
 $("signin").onclick=async()=>{
