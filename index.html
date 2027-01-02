@@ -301,6 +301,10 @@ onAuthStateChanged(auth,async currentUser=>{
  else user=currentUser;
  $("login").hidden=!!user;$("editor").hidden=!(adminMode&&user);render();
 });
+  $("analyticsButton").onclick=()=>{
+ $("analyticsPanel").hidden=false;
+ $("productCount").textContent=items.length;
+};
 $("new").onclick=resetEditor;
 $("photoFile").addEventListener("change",()=>{
  const file=$("photoFile").files[0];
