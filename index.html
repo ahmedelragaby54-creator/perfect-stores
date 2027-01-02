@@ -203,6 +203,22 @@ if(!sessionStorage.getItem("perfectVisitRecorded")){
  const link=event.target.closest("a");
  if(!link)return;
 
+ const url=link.href.toLowerCase();
+
+ if(url.includes("wa.me") ||
+    url.includes("api.whatsapp.com") ||
+    url.includes("whatsapp.com")){
+  setDoc(analyticsRef,{
+   whatsappClicks:increment(1)
+  },{merge:true}).catch(error=>{
+   console.error("WhatsApp tracking error:",error);
+  });
+ }
+},true);
+  document.addEventListener("click",event=>{
+ const link=event.target.closest("a");
+ if(!link)return;
+
  if(link.href.includes("wa.me")||
     link.href.includes("api.whatsapp.com")){
   setDoc(analyticsRef,{
