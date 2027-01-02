@@ -353,9 +353,21 @@ if(adminMode&&user){
 }
 render();
 });
-  $("analyticsButton").onclick=()=>{
+$("analyticsButton").onclick=async()=>{
  $("analyticsPanel").hidden=false;
  $("productCount").textContent=items.length;
+
+ try{
+  const result=await getDoc(analyticsRef);
+  const stats=result.exists()?result.data():{};
+
+  $("visitCount").textContent=stats.visits||0;
+  $("whatsappCount").textContent=stats.whatsappClicks||0;
+
+ }catch(error){
+  console.error(error);
+  alert("Analytics loading error: "+error.message);
+ }
 };
 $("new").onclick=resetEditor;
 $("photoFile").addEventListener("change",()=>{
