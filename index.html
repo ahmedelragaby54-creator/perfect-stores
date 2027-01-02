@@ -299,7 +299,13 @@ $("logout").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async currentUser=>{
  if(currentUser&&currentUser.uid!==ADMIN_UID){await signOut(auth);user=null;}
  else user=currentUser;
- $("login").hidden=!!user;$("editor").hidden=!(adminMode&&user);render();
+ $("login").hidden=!!user;
+$("editor").hidden=!(adminMode&&user);
+$("analyticsEntry").hidden=!(adminMode&&user);
+if(adminMode&&user){
+ $("productCount").textContent=items.length;
+}
+render();
 });
   $("analyticsButton").onclick=()=>{
  $("analyticsPanel").hidden=false;
